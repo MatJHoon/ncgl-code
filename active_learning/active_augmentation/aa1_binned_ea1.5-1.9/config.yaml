@@ -1,0 +1,77 @@
+cycle: 1
+
+target_prop:
+  - IE
+  - EA
+  - Reorganization energy
+  - Li gap state energy level
+
+optim_prop:
+  - Reorganization energy
+  - Li gap state energy level
+
+optim_dir:
+  - -1
+  - -1
+
+batch_size: 32
+lr: 0.0005
+epoch: 80
+save_r2:
+  - 0.79
+  - 0.6
+  - 1
+unc: False
+loss: 'mse'
+optimizer: 'radam'
+
+n_layer: 2
+enc_dim: 512
+hidden_dim_com:
+  - 512
+  - 1024
+  - 1024
+  - 2048
+pred_dim_com:
+  - 1024
+  - 2048
+sc: 'gsc'
+act: 'prelu'
+num_relations: 7
+aggr: 'add'
+dropout: 0.10
+
+val_iter: 30
+infer_iter: 10
+
+MPI: True
+
+max_ring: 3
+max_chain: 10
+sub: True
+exc: True
+planar: True
+q_weight: -1
+g_weight: -1
+
+query_ea_bins:
+  enable: True
+  edges: [1.5, 1.6, 1.7, 1.8, 1.9]
+  n_query_per_bin: 50
+  top_score_frac: 0.10
+
+gen_ratio: 0.1
+n_gen:
+  - 2500
+  - 1000
+  - 1000
+  - 500
+exc_prop:
+  EA:
+    - over: True
+      value: 1.9
+    - over: False
+      value: 1.5
+  IE-EA:
+    over: False
+    value: 3.2

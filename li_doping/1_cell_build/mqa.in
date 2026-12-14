@@ -1,0 +1,35 @@
+units metal
+atom_style atomic
+boundary p p p
+read_data data.lmp
+mass 1 12.011
+mass 2 14.007
+mass 3 1.008
+mass 4 6.941
+pair_style hybrid/overlay e3gnn d3 9000 1600 damp_bj pbe
+pair_coeff * * e3gnn nano_5.0.pt C N H Li
+pair_coeff * * d3 C N H Li
+timestep 0.001
+neighbor 2.0 bin
+neigh_modify every 1 delay 0 check yes
+min_style fire
+thermo 200
+thermo_style custom step pe fmax press
+minimize 1e-4 1e-2 3000 30000
+reset_timestep 0
+velocity all create 600.0 55110 mom yes rot yes dist gaussian
+thermo 1000
+thermo_style custom step temp press vol density
+thermo_modify flush yes
+dump d all custom 5000 dump.lammpstrj id element type x y z
+dump_modify d element C N H Li sort id
+restart 2000 r.a r.b
+fix mq all npt temp 600.0 600.0 0.1 aniso 1.0 1.0 1.0
+run 100000
+fix mq all npt temp 600.0 300.0 0.1 aniso 1.0 1.0 1.0
+run 100000
+fix mq all npt temp 300.0 300.0 0.1 aniso 1.0 1.0 1.0
+run 100000
+unfix mq
+write_data bulk_final.lmp
+print "DONE_MQA density=$(density) vol=$(vol)"

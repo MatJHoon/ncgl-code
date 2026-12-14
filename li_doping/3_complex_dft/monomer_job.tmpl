@@ -1,0 +1,15 @@
+#!/bin/bash
+export PATH=${MPI_DIR}/bin:$PATH
+export LD_LIBRARY_PATH=${MPI_DIR}/lib:${ORCA_DIR}:$LD_LIBRARY_PATH
+cd @DIR@
+SCRATCH_ROOT="${TMPDIR:-/tmp}/orca_${SLURM_JOB_ID:-$$}"
+mkdir -p "$SCRATCH_ROOT"; export TMPDIR="$SCRATCH_ROOT"
+trap 'rm -rf "$SCRATCH_ROOT"' EXIT
+workdir="$PWD"; scr=$(mktemp -d "$SCRATCH_ROOT/step.XXXXXX")
+find "$workdir" -maxdepth 1 -type f -exec cp -p {} "$scr"/ \;
+cd "$scr"
+orca complex.inp >& complex.out
+rc=$?
+cp -p complex.out "$workdir"/
+shopt -s nullglob; for f in *.xyz *.gbw *.property.txt; do cp -p "$f" "$workdir"/; done; shopt -u nullglob
+cd "$workdir"; rm -rf "$scr"; exit $rc
