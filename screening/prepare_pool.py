@@ -6,7 +6,7 @@ Kept: molecules that satisfy the generation rules of rgcn/config.yaml (check_mol
 predicted IE - EA > 3.2 eV and predicted EA >= 1.5 eV. `source` is the pool generation
 (initial, AA1, AA2, AA3).
 
-Usage: python prepare_pool.py --pred PRED.csv [--pool pool_1729106.csv] [--procs N] [--out pool_screening.csv]
+Usage: python prepare_pool.py --pred PRED.csv [--pool pool_1728968.csv] [--procs N] [--out pool_screening.csv]
 """
 import argparse
 import os
@@ -49,7 +49,7 @@ def _sa(smi):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--pred', nargs='+', required=True)
-    ap.add_argument('--pool', default=os.path.join(DATA, '3_models', 'aa_pools', 'pool_1729106.csv'))
+    ap.add_argument('--pool', default=os.path.join(DATA, '3_models', 'aa_pools', 'pool_1728968.csv'))
     ap.add_argument('--procs', type=int, default=8)
     ap.add_argument('--out', default='pool_screening.csv')
     a = ap.parse_args()

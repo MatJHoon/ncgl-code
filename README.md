@@ -38,7 +38,7 @@ DFT properties of the 400 (`ncgl-data/4_candidates/dft_validation/candidates_400
 ## Active learning and augmentation
 `pred_cycleK.csv` denotes the predictions of the cycle-*K* model (`ncgl-data/3_models/cycles/cycle_K`)
 over the pool generations listed, written by `rgcn/run_model.py`; `P` is
-`ncgl-data/3_models/aa_pools/pool_1729106.csv` and `C` is `ncgl-data/3_models/cycles`.
+`ncgl-data/3_models/aa_pools/pool_1728968.csv` and `C` is `ncgl-data/3_models/cycles`.
 ```
 # queries 1-4 (pool: initial | initial + AA1_EA1.9 | initial + AA1 + AA2 | final pool)
 python active_learning/al_query/select_query.py --pred pred_cycle0.csv --labelled C/cycle_0/data --out query1_selection.csv
