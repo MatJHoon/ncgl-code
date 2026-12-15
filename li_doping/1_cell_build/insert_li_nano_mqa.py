@@ -32,8 +32,10 @@ if els is None:
 assert len(els) == len(t2m), f"{len(els)} elements but {len(t2m)} types in {cell}"
 ai = next(i for i, l in enumerate(L) if l.split("#")[0].strip().startswith("Atoms"))
 rows = [L[ai + 2 + k].split() for k in range(nat)]
-typ = np.array([int(r[1]) for r in rows])
-xyz = np.array([[float(r[2]), float(r[3]), float(r[4])] for r in rows])
+full = "full" in L[ai] or len(rows[0]) in (7, 10)    # melt.in writes atom_style full: id mol type q x y z [ix iy iz]
+c = 2 if full else 1
+typ = np.array([int(r[c]) for r in rows])
+xyz = np.array([[float(r[c + k]) for k in ((2, 3, 4) if full else (1, 2, 3))] for r in rows])
 
 rng = np.random.default_rng(seed)
 w = (xyz - lo) % Lb

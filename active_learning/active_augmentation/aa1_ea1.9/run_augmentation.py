@@ -138,14 +138,12 @@ def main():
             log(f'  seed {n}/{len(final)}  products so far {len(smiles_out)}'
                 f'  ({time.time()-t0:.0f}s)')
 
-    out = pd.DataFrame({'smiles': smiles_out,
-                        'cluster number': 'stageB_ea1.9',
-                        'center': origin_out})
+    out = pd.DataFrame({'smiles': smiles_out, 'parent': origin_out})
     out.to_csv(f'{a.out_dir}/generated_ea1.9.csv', index=False)
     log(f'generated {len(out)} unique new molecules -> generated_ea1.9.csv')
     log(f'  per seed: {len(out)/len(final):.2f}')
     log('  origin breakdown:')
-    for k, v in out['center'].value_counts().items():
+    for k, v in out['parent'].value_counts().items():
         log(f'    {k}: {v}')
 
 if __name__ == '__main__':

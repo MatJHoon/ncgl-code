@@ -201,15 +201,14 @@ def main():
         log(f'{sum(dead.values())} seeds without new products')
 
 
-    out = pd.DataFrame({'smiles': out_smi, 'cluster number': 'stageB',
-                        'center': out_org, 'seed_EA_window': out_win})
+    out = pd.DataFrame({'smiles': out_smi, 'parent': out_org, 'parent_EA_window': out_win})
     out.to_csv(f'{a.out_dir}/generated.csv', index=False)
     log(f'generated {len(out)} unique molecules -> {a.out_dir}/generated.csv')
     log(f'  per seed {len(out)/len(seeds):.2f}')
-    for k, v in out['center'].value_counts().items():
+    for k, v in out['parent'].value_counts().items():
         log(f'    {k}: {v}')
     log('  by seed EA window:')
-    for k, v in out['seed_EA_window'].value_counts().sort_index().items():
+    for k, v in out['parent_EA_window'].value_counts().sort_index().items():
         log(f'    {k}: {v}')
 
 if __name__ == '__main__':

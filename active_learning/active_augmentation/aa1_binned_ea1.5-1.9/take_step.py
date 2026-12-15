@@ -438,7 +438,7 @@ def main():
                 model_name = f'{dir_data}/model/model_{max_epoch}.pt'
 
             device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-            model = torch.load(model_name)
+            model = torch.load(model_name, weights_only=False)
 
             full = pd.read_csv(f'{dir_data}/data/train.csv')
             maximum = []

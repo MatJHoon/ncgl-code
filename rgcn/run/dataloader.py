@@ -47,7 +47,7 @@ def set_data(dir_data: str, batch_size: int, shuffle_train: bool,
             continue
         dataset = []
         for file in v:
-            data = torch.load(f'{dir_data}/{file}')
+            data = torch.load(f'{dir_data}/{file}', weights_only=False)
             dataset.extend(data)
         dataset = DataLoader(dataset, batch_size=batch_size,
                              shuffle=shuffle_train if k == 'train' else False)

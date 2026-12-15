@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage-A query selection of one active-learning cycle (400 molecules).
+"""AL query selection of one active-learning cycle (400 molecules).
 
 The candidate pool is the concatenation of --pred files (RGCN predictions of the current
 cycle's model, written by run_model.py), optionally restricted to the pool generations
@@ -82,7 +82,7 @@ def main():
         sidx = np.argsort(S + alpha * sig)[::-1][:n_query]
         s = sub.iloc[sidx].copy()
         s['EA_bin'] = lab
-        s['query'] = np.where(surv[sidx], 'Q2_high_S', 'Q1_lowS_highsig')
+        s['region'] = np.where(surv[sidx], 'high_score', 'outside_high_score')
         rows.append(s)
         print(f'{lab}: n={len(sub):,} alpha={alpha:.1f} picks={len(s)}')
     q = pd.concat(rows, ignore_index=True)

@@ -25,8 +25,8 @@ JOB = """#!/bin/bash
 #SBATCH --time=12:00:00
 #SBATCH --output=%j.out
 #SBATCH --error=%j.err
-export PATH=${MPI_DIR}/bin:$PATH
-export LD_LIBRARY_PATH=${MPI_DIR}/lib:${ORCA_DIR}:$LD_LIBRARY_PATH
+export PATH=${{MPI_DIR}}/bin:$PATH
+export LD_LIBRARY_PATH=${{MPI_DIR}}/lib:${{ORCA_DIR}}:$LD_LIBRARY_PATH
 cd {d}
 SCRATCH_ROOT="${{TMPDIR:-/tmp}}/orca_${{SLURM_JOB_ID:-$$}}"
 mkdir -p "$SCRATCH_ROOT"; export TMPDIR="$SCRATCH_ROOT"

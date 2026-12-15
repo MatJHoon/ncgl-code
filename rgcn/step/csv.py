@@ -42,7 +42,8 @@ def make_query_binned(sdf: pd.DataFrame, config: dict, logfile) -> pd.DataFrame:
             logfile.write('  empty bin, skipping.\n')
             continue
         bin_cfg = dict(config)
-        bin_cfg['n_query'] = qb['n_query_per_bin']
+        nq = qb['n_query_per_bin']
+        bin_cfg['n_query'] = nq[i] if isinstance(nq, (list, tuple)) else nq
         bin_cfg['top_score'] = max(1, int(qb['top_score_frac'] * len(bin_df)))
         logfile.write(f"  n_query={bin_cfg['n_query']}  "
                       f"top_score(rank)={bin_cfg['top_score']}\n")
@@ -274,6 +275,7 @@ def make_sub_gen(config: dict, random: pd.DataFrame, gdf: pd.DataFrame,
                  high_score: pd.DataFrame, logfile) -> pd.DataFrame:
     n_sub = config['n_gen'][2]
     sub_gen = random.drop(random.index)
+    row_set = []
     num = 0
     for i, row in high_score.iterrows():
         smiles = row['smiles']
@@ -292,7 +294,6 @@ def make_sub_gen(config: dict, random: pd.DataFrame, gdf: pd.DataFrame,
         logfile.write(f'This exceeds your setting: {n_sub}\n')
         logfile.write('No additional generation at this point\n')
     else:
-        row_set = []
         for i, row in random.iterrows():
             smiles = row['smiles']
             mol = Chem.MolFromSmiles(smiles)

@@ -1,6 +1,8 @@
 #!/bin/bash
+# Required environment: CONDA_ENV (conda env with RDKit), CODEDIR (absolute path of this folder),
+# ORCA_DIR and MPI_DIR (ORCA and its MPI). Submit from the molecule directory with sbatch.
 
-
+source "$(conda info --base)/etc/profile.d/conda.sh"
 conda activate "${CONDA_ENV:?set CONDA_ENV to an environment with RDKit}"
 python -c 'import rdkit' 2>/dev/null || { echo "FATAL: rdkit unavailable in $CONDA_ENV" >&2; exit 1; }
 
@@ -9,7 +11,7 @@ export LD_LIBRARY_PATH=${MPI_DIR}/lib:${ORCA_DIR}:$LD_LIBRARY_PATH
 
 nprocs=$SLURM_NTASKS
 ORCA=orca
-CODEDIR="./"
+CODEDIR="${CODEDIR:?set CODEDIR to the absolute path of dft_protocol}"
 MKINP="python ${CODEDIR}/make_orca_inp.py"
 
 ROOT=$SLURM_SUBMIT_DIR

@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the article below."
+title: "ncgl-code: code for Molecule-to-Film Discovery of Hosts for n-Type Charge-Generation Layers in Tandem OLEDs"
+authors:
+  - family-names: Kim
+    given-names: Jaehoon
+  - family-names: Kim
+    given-names: Jaesun
+  - family-names: You
+    given-names: Jinmu
+  - family-names: Kim
+    given-names: Jisu
+  - family-names: Han
+    given-names: Seungwu
+license: MIT
+repository-code: "https://github.com/MatJHoon/ncgl-code"

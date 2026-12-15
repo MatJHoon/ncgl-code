@@ -1,3 +1,8 @@
+"""Unwrap every bonded molecule of a LAMMPS data file (full style) along its bonds and report the number of
+molecules, those wider than 25 A, the largest molecular extent and the longest bond.
+
+Usage: python unwrap_by_bonds.py <data.lmp>
+"""
 import sys, os
 import numpy as np
 from collections import deque
@@ -15,25 +20,29 @@ def read(path):
     idx = {s.strip().split()[0]: i for i, s in enumerate(L)
            if s.strip() and s.strip().split()[0] in ('Atoms', 'Bonds')}
     ai = idx['Atoms'] + 2
-    mol = np.zeros(natoms + 1, np.int32); xyz = np.zeros((natoms + 1, 3))
-    for s in L[ai:ai + natoms]:
-        p = s.split(); i = int(p[0])
+    rows = [s.split() for s in L[ai:ai + natoms]]
+    ids = np.array([int(p[0]) for p in rows])          # atom ids may have gaps after deletions
+    nmax = int(ids.max())
+    mol = np.zeros(nmax + 1, np.int32); xyz = np.zeros((nmax + 1, 3))
+    for p in rows:
+        i = int(p[0])
         mol[i] = int(p[1]); xyz[i] = (float(p[4]), float(p[5]), float(p[6]))
     bi = idx['Bonds'] + 2
     bonds = np.empty((nbonds, 2), np.int32)
     for k, s in enumerate(L[bi:bi + nbonds]):
         p = s.split(); bonds[k] = (int(p[2]), int(p[3]))
     Lx = np.array([box[d][1] - box[d][0] for d in 'xyz'])
-    return mol, xyz, bonds, Lx, natoms
+    return mol, xyz, bonds, Lx, ids
 
-def unwrap(mol, xyz, bonds, Lbox, natoms):
-    adj = [[] for _ in range(natoms + 1)]
+def unwrap(mol, xyz, bonds, Lbox, ids):
+    n = len(mol)
+    adj = [[] for _ in range(n)]
     for a, b in bonds:
         adj[a].append(b); adj[b].append(a)
     out = np.array(xyz, copy=True)
-    seen = np.zeros(natoms + 1, bool)
+    seen = np.zeros(n, bool)
     maxbond = 0.0
-    for s in range(1, natoms + 1):
+    for s in ids:
         if seen[s] or mol[s] == 0: continue
         seen[s] = True; q = deque([s])
         while q:
@@ -47,8 +56,10 @@ def unwrap(mol, xyz, bonds, Lbox, natoms):
                 seen[j] = True; q.append(j)
     return out, maxbond
 
-def extent(mol, pos, natoms):
-    order = np.argsort(mol[1:natoms + 1], kind='stable') + 1
+def extent(mol, pos, ids, bonds):
+    # molecules without bonds in the data file (the C60 substrate) are not unwrapped and are skipped
+    ids = ids[np.isin(mol[ids], np.unique(mol[bonds.ravel()]))]
+    order = ids[np.argsort(mol[ids], kind='stable')]
     m = mol[order]; p = pos[order]
     cuts = np.flatnonzero(np.diff(m)) + 1
     worst = 0.0; nmol = 0; bad = 0
@@ -60,8 +71,8 @@ def extent(mol, pos, natoms):
 
 if __name__ == '__main__':
     p = sys.argv[1]
-    mol, xyz, bonds, Lbox, natoms = read(p)
-    pos, maxbond = unwrap(mol, xyz, bonds, Lbox, natoms)
-    nmol, bad, worst = extent(mol, pos, natoms)
+    mol, xyz, bonds, Lbox, ids = read(p)
+    pos, maxbond = unwrap(mol, xyz, bonds, Lbox, ids)
+    nmol, bad, worst = extent(mol, pos, ids, bonds)
     print(f"{os.path.basename(os.path.dirname(p)):34s} molecules {nmol:4d} "
-          f"broken {bad:3d}  max extent {worst:6.2f} A  longest bond {maxbond:5.3f} A", flush=True)
+          f"wider than 25 A {bad:3d}  max extent {worst:6.2f} A  longest bond {maxbond:5.3f} A", flush=True)

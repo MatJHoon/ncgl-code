@@ -147,7 +147,7 @@ def main():
             max_epoch = max(epoch)
             model_name = f'{dir_data}/model/model_{max_epoch}.pt'
 
-        model = torch.load(model_name)
+        model = torch.load(model_name, weights_only=False)
 
         if args['monte']:
             valid = pd.read_csv(f'{dir_data}/data/valid.csv')
