@@ -8,7 +8,8 @@ Layout (one directory per host; labels and CPCM epsilon in cpcm_epsilon.csv):
   <jobs>/<label>/partition/fNNN_mM/           whole-cell partition (partition_cell.py);
                                               when present it replaces the two sets above
 For every complex or fragment the multiplicity with the lowest energy is kept, and its n_Li
-highest occupied spin orbitals are the Li gap states (energies in eV).
+highest occupied spin orbitals are the Li gap states (energies in eV). n_mol is the number of
+host molecules in the complex or fragment, (atoms - n_Li) / atoms of the monomer.
 
 Usage: python collect_gap_states.py <jobs> [--out gap_states.json]
 """
@@ -65,6 +66,12 @@ def energy(path):
             return float(l.split()[-1])
 
 
+def natoms(inp):
+    T = open(inp).read().split("* xyz")[1].split("\n*")[0].strip().splitlines()[1:]
+    el = [l.split()[0] for l in T if l.split()]
+    return len(el), sum(e == "Li" for e in el)
+
+
 def job_dirs(root):
     part = sorted(glob.glob(f"{root}/partition/f*_m*"))
     if part:
@@ -90,6 +97,7 @@ def main():
             continue
         H = max(e for o, e in m["alpha"] if o > 0.5)
         L = min(e for o, e in m["alpha"] if o <= 0.5)
+        na = natoms(f"{root}/monomer/complex.inp")[0]
         best = {}
         for d in job_dirs(root):
             mm = re.match(r"(.+)_m(\d+)$", os.path.basename(d))
@@ -108,6 +116,7 @@ def main():
             if not g or int(g.group(1)) == 0:
                 continue
             nli = int(g.group(1))
+            nmol = (natoms(inp)[0] - nli) // na
             s = orbitals(o)
             occ = []
             for ch in (("alpha", "beta") if s["_u"] else ("alpha",)):
@@ -117,7 +126,7 @@ def main():
             for en, oc in occ:
                 if el >= nli - 1e-6:
                     break
-                st.append(dict(cplx=cid, mult=mu, nli=nli, E=en, occ=min(oc, nli - el),
+                st.append(dict(cplx=cid, mult=mu, nli=nli, n_mol=nmol, E=en, occ=min(oc, nli - el),
                                p=(en - H) / (L - H), depth=L - en))
                 el += oc
         if not st:

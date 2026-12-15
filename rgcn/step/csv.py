@@ -360,8 +360,6 @@ def make_next_train_csv(active_cycle: int, qdf: pd.DataFrame):
     next_data = f'./active_learning/cycle_{active_cycle+1}'
 
     train = pd.read_csv(f'{dir_data}/data/train.csv')
-    df = pd.DataFrame({'smiles': qdf['smiles'],
-                       'Num': range(len(train) + 1,
-                                    len(train) + len(qdf) + 1)})
+    df = pd.DataFrame({'smiles': qdf['smiles']})
     train = pd.concat([train, df])
     train.to_csv(f'{next_data}/data/train.csv', index=False)
